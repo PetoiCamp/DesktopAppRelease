@@ -22,7 +22,7 @@ class Communication(object):
     Python serial communication package class
     """
     # initialization
-    def __init__(self, com, bps, timeout):
+    def __init__(self, com, bps, timeout, *, assert_dtr_rts=True):
         self.port = com  # serial port number
         self.bps = bps  # baud rate
         self.timeout = timeout  # timeout
@@ -34,7 +34,16 @@ class Communication(object):
 
         try:
             # open the serial port and get the serial port object
-            self.main_engine = serial.Serial(self.port, self.bps, timeout=self.timeout)
+            if assert_dtr_rts:
+                self.main_engine = serial.Serial(self.port, self.bps, timeout=self.timeout)
+            else:
+                # Set the control lines before opening to avoid triggering a bootloader reset.
+                engine = serial.Serial(baudrate=self.bps, timeout=self.timeout)
+                engine.dtr = False
+                engine.rts = False
+                engine.port = self.port
+                engine.open()
+                self.main_engine = engine
             # determine whether the opening is successful
             if self.main_engine.is_open:
                 Ret = True

@@ -111,6 +111,7 @@ logging.basicConfig(level=logging.INFO, format=FORMAT)
 logger = logging.getLogger(__name__)
 
 NyBoard_version = 'NyBoard_V1_2'
+Q_MOTION_BOARD = 'Q_Motion'
 verNumber = sys.version.split('(')[0].split()[0]
 verNumber = verNumber.split('.')
 logger.info(f"Python version is {verNumber}")
@@ -191,6 +192,16 @@ def normalizeModelName(name):
         return 'Quaddle'
     return name
 
+def normalizeBoardVersion(model, board_version):
+    model = normalizeModelName(model)
+    if model == 'Quaddle':
+        return Q_MOTION_BOARD
+    if board_version == Q_MOTION_BOARD:
+        if model in ('Bittle X', 'Bittle X+Arm', 'Nybble Q'):
+            return 'BiBoard_V1_0'
+        return NyBoard_version
+    return board_version
+
 def displayName(name):
     name = normalizeModelName(name)
     if 'Bittle' in name and 'Bittle' != name:
@@ -254,6 +265,8 @@ def saveConfigToFile(configuration, filename):
         # Update configuration lines from the UI
         for i in range(len(configuration)):
             lines[i] = configuration[i] + '\n'
+
+        lines[4] = normalizeBoardVersion(lines[1].rstrip('\n'), lines[4].rstrip('\n')) + '\n'
         
         # Write back to file
         try:

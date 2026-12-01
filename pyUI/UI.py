@@ -76,6 +76,7 @@ class UI:
                     self.defaultBdVer = lines[4]
             else:
                 self.defaultBdVer = NyBoard_version
+            self.defaultBdVer = normalizeBoardVersion(self.configName, self.defaultBdVer)
             self.defaultMode = lines[5] if len(lines) > 5 and lines[5].strip() else 'Standard'
             if len(lines) >= 8:
                 self.defaultCreator = lines[6] if len(lines) > 6 and lines[6].strip() else 'Nature'
@@ -146,6 +147,7 @@ class UI:
 
     def changeModel(self, modelName):
         self.configName = copy.deepcopy(normalizeModelName(modelName))
+        self.defaultBdVer = normalizeBoardVersion(self.configName, self.defaultBdVer)
         self.modelLabel.configure(text=displayName(self.configName))
         print(self.configName)
         if self.configName == "Bittle X":

@@ -24,6 +24,7 @@ regularW = 14
 language = languageList['English']
 NyBoard_version_list = ['NyBoard_V1_0', 'NyBoard_V1_1', 'NyBoard_V1_2']
 BiBoard_version_list = ['BiBoard_V0_1', 'BiBoard_V0_2', 'BiBoard_V1_0']
+ESP32_BOARDS = (*BiBoard_version_list, Q_MOTION_BOARD)
 
 def txt(key):
     return language.get(key, textEN[key])
@@ -102,13 +103,9 @@ class Uploader:
         self.BiBoardModes = list(map(lambda x: txt(x), ['Standard']))
         self.inv_txt = {v: k for k, v in language.items()}
         self.initWidgets()
-        if self.strProduct.get() == 'Bittle X' or self.strProduct.get() == 'Bittle X+Arm' or self.strProduct.get() == 'Nybble Q':
-            board_version_list = BiBoard_version_list
-        else:
-            board_version_list = NyBoard_version_list + BiBoard_version_list
-        self.cbBoardVersion['values'] = board_version_list
-        self.updateMode()
+        self.updateBoardVersions()
         self.setActiveOption()
+        self.updateMode()
         if self.OSname == 'aqua':
             # For macOS, update port list and it will handle selection
             self.updatePort()
@@ -174,7 +171,7 @@ class Uploader:
             self.configName = normalizeModelName(lines[1])
             strDefaultPath = lines[2]
             strSwVersion = lines[3]
-            strBdVersion = lines[4]
+            strBdVersion = normalizeBoardVersion(self.configName, lines[4])
             mode = lines[5]
             if len(lines) >= 8:
                 strCreator = lines[6]
@@ -188,7 +185,7 @@ class Uploader:
             self.defaultLan = 'English'
             strDefaultPath = releasePath[:-1]
             strSwVersion = '2.0'
-            strBdVersion = NyBoard_version_list[-1]
+            strBdVersion = normalizeBoardVersion(self.configName, NyBoard_version_list[-1])
             mode = 'Standard'
             self.configuration = [self.defaultLan, self.configName, strDefaultPath, strSwVersion, strBdVersion, mode]
             
@@ -237,7 +234,7 @@ class Uploader:
 
         self.cbProduct = ttk.Combobox(fmProduct, textvariable=self.strProduct, foreground='blue', font=12)
         # list of product
-        cbProductList = ['Nybble', 'Nybble Q', 'Bittle', 'Bittle X', 'Bittle X+Arm']
+        cbProductList = ['Nybble', 'Nybble Q', 'Bittle', 'Bittle X', 'Bittle X+Arm', 'Quaddle']
         # set default value of Combobox
         self.cbProduct.set(displayName(self.lastSetting[0]))
         # set list for Combobox
@@ -272,26 +269,7 @@ class Uploader:
         
         self.cbBoardVersion = ttk.Combobox(fmBoardVersion, textvariable=self.strBoardVersion, foreground='blue', font=12)
         self.cbBoardVersion.bind("<<ComboboxSelected>>", self.chooseBoardVersion)
-        # list of board_version
-        board_version_list = NyBoard_version_list + BiBoard_version_list
-        # set default value of Combobox
         self.cbBoardVersion.set(self.lastSetting[3])
-        # set list for Combobox
-        if self.strProduct.get() == 'Bittle X':
-            if self.lastSetting[3] in NyBoard_version_list:
-                self.cbBoardVersion.set(BiBoard_version_list[2])
-            board_version_list = BiBoard_version_list
-        elif self.strProduct.get() == 'Bittle X+Arm':
-            if self.lastSetting[3] in NyBoard_version_list:
-                self.cbBoardVersion.set(BiBoard_version_list[2])
-            board_version_list = BiBoard_version_list
-        elif self.strProduct.get() == 'Nybble Q':
-            if self.lastSetting[3] in NyBoard_version_list:
-                self.cbBoardVersion.set(BiBoard_version_list[2])
-            board_version_list = BiBoard_version_list
-        else:
-            board_version_list = NyBoard_version_list + BiBoard_version_list
-        self.cbBoardVersion['values'] = board_version_list
         self.cbBoardVersion.grid(row=1, ipadx=5, padx=5, sticky=W)
 
         fmMode = ttk.Frame(fmControlsInner)
@@ -299,22 +277,9 @@ class Uploader:
         self.labMode = ttk.Label(fmMode, text=txt('labMode'), font=('Arial', 16))
         self.labMode.grid(row=0, column=0, ipadx=5, padx=5, sticky=W)
 
-        if self.strProduct.get() == 'Bittle' or self.strProduct.get() == 'Nybble':
-            if 'NyBoard' in self.strBoardVersion.get():
-                if self.strProduct.get() == 'Bittle':
-                    cbModeList = self.BittleNyBoardModes
-                else:
-                    cbModeList = self.NybbleNyBoardModes
-            else:
-                cbModeList = self.BiBoardModes
-        else:    # if self.strProduct.get() == 'Bittle X' or self.strProduct.get() == 'Bittle X+Arm':
-            cbModeList = self.BiBoardModes
-
         self.cbMode = ttk.Combobox(fmMode, textvariable=self.strMode, foreground='blue', font=12)
-        # set default value of Combobox
-        self.cbMode.set(txt(self.lastSetting[4]))
-        # set list for Combobox
-        self.cbMode['values'] = cbModeList   # the mode names are already translated
+        if self.strProduct.get() != 'Quaddle':
+            self.cbMode.set(txt(self.lastSetting[4]))
         self.cbMode.grid(row=1, ipadx=5, padx=5, sticky=W)
 
         fmSerial = ttk.Frame(fmControlsInner)    # relief=GROOVE
@@ -405,6 +370,7 @@ class Uploader:
         self.statusBar = ttk.Label(fmStatus, textvariable=self.strStatus, font=('Arial', 16), relief=SUNKEN)
         self.statusBar.grid(row=0, ipadx=5, padx=5, sticky=W + E + N + S)
         fmStatus.columnconfigure(0, weight=1)
+        fmStatus.bind('<Configure>', lambda event: self.statusBar.configure(wraplength=max(1, event.width - 20)))
 
         # Console frame for displaying log file content
         fmConsole = ttk.Frame(self.win)
@@ -666,6 +632,10 @@ class Uploader:
         self.force_focus()
 
     def setActiveMode(self):
+        if self.strProduct.get() == 'Quaddle':
+            self.setActiveOption()
+            return
+
         if self.strSoftwareVersion.get() == '1.0':
             stt = DISABLED
             self.strMode.set(txt('Standard'))
@@ -682,7 +652,7 @@ class Uploader:
         self.setActiveMode()
 
     def setActiveOption(self):
-        if self.cbBoardVersion.get() in BiBoard_version_list:
+        if self.cbBoardVersion.get() in ESP32_BOARDS:
             stt = DISABLED
             self.strSoftwareVersion.set('2.0')
         else:
@@ -774,31 +744,42 @@ class Uploader:
         self.updateMode()
         self.updatePort()
 
-    def chooseProduct(self, event):
-        if self.strProduct.get() == 'Bittle X':
-            if self.strBoardVersion.get() in NyBoard_version_list:
-                self.strBoardVersion.set(BiBoard_version_list[2])
+    def updateBoardVersions(self):
+        product = self.strProduct.get()
+        if product == 'Quaddle':
+            board_version_list = [Q_MOTION_BOARD]
+            default_board = Q_MOTION_BOARD
+        elif product in ('Bittle X', 'Nybble Q', 'Bittle X+Arm'):
             board_version_list = BiBoard_version_list
-        elif self.strProduct.get() == 'Nybble Q' or self.strProduct.get() == 'Bittle X+Arm':
-            if self.strBoardVersion.get() in NyBoard_version_list:
-                self.cbBoardVersion.set(BiBoard_version_list[2])
-            board_version_list = BiBoard_version_list
+            default_board = BiBoard_version_list[-1]
         else:
             board_version_list = NyBoard_version_list + BiBoard_version_list
+            default_board = NyBoard_version_list[-1]
 
+        self.cbBoardVersion.config(values=board_version_list, state='readonly' if product == 'Quaddle' else NORMAL)
+        if self.strBoardVersion.get() not in board_version_list:
+            self.strBoardVersion.set(default_board)
+
+    def chooseProduct(self, event):
         if self.strProduct.get() == 'Bittle X+Arm':
             tip(self.cbProduct, "Bittle X+Arm" + " (" + "Bittle + " + txt('Robotic Arm') + ")")
         else:
             tip(self.cbProduct, self.strProduct.get())
 
-        self.cbBoardVersion['values'] = board_version_list
-        self.updateMode()
+        self.updateBoardVersions()
         self.setActiveOption()
+        self.updateMode()
         if self.OSname == 'aqua':
             # For macOS, update port list and it will handle selection
             self.updatePort()
 
     def updateMode(self):
+        if self.strProduct.get() == 'Quaddle':
+            standard_mode = txt('Standard')
+            self.cbMode.config(values=[standard_mode], state=NORMAL)
+            self.strMode.set(standard_mode)
+            return
+
         if self.strProduct.get() == 'Bittle' or self.strProduct.get() == 'Nybble':
             if 'NyBoard' in self.strBoardVersion.get():
                 if self.strProduct.get() == 'Bittle':
@@ -854,7 +835,10 @@ class Uploader:
             return in_str.encode(encoding)
 
     def WriteInstinctPrompts(self, port):
-        serObj = Communication(port, 115200, 0.5)
+        strBoardVersion = self.strBoardVersion.get()
+        serObj = Communication(port, 115200, 0.5, assert_dtr_rts=strBoardVersion != Q_MOTION_BOARD)
+        if strBoardVersion == Q_MOTION_BOARD and serObj.main_engine is None:
+            return False
         logger.info(f"Connect to usb serial port: {port}.")
         strSoftwareVersion = self.strSoftwareVersion.get()
         promptJointCalib = {
@@ -877,8 +861,6 @@ class Uploader:
         elif strSoftwareVersion == '2.0':
             promptList = [promptJointCalib,promptIMU]
 
-        strBoardVersion = self.strBoardVersion.get()
-        
         progress = 0
         bCount = False
         bResetMode = False
@@ -886,6 +868,7 @@ class Uploader:
         self.bIMUerror = False
         prompStr = ""
         counterIMU = 0
+        idle_since = None
         while True:
             # Use update_idletasks() instead of update() to avoid event loop nesting
             # This updates the display without processing events, which is safer
@@ -905,6 +888,7 @@ class Uploader:
             
             time.sleep(0.01)
             if serObj.main_engine.in_waiting > 0:
+                idle_since = None
                 x = str(serObj.main_engine.readline())
                 prompStr = x[2:-1]
                 logger.debug(f"new line:{x}")
@@ -912,7 +896,7 @@ class Uploader:
                     print(prompStr)
                     logger.info(prompStr)
                     questionMark = "Y/n"
-                    if self.bFacReset and strBoardVersion in BiBoard_version_list:    # for BiBoard Factory reset
+                    if self.bFacReset and strBoardVersion in ESP32_BOARDS:
                         newBoardMark = "Set up the new board"
                         if prompStr.find(newBoardMark) != -1:
                             bResetMode = True
@@ -1024,7 +1008,14 @@ class Uploader:
                             self.statusBar.update()
                             break
             else:
-                if self.bFacReset:    # for NyBoard Factory reset
+                if strBoardVersion == Q_MOTION_BOARD:
+                    now = time.monotonic()
+                    if idle_since is None:
+                        idle_since = now
+                    elif now - idle_since >= 30:
+                        serObj.Close_Engine()
+                        return False
+                elif self.bFacReset:    # for NyBoard Factory reset
                     if strBoardVersion in NyBoard_version_list:
                         if prompStr.find("Optional: Connect PWM 3") != -1 and (not bCount):
                             bCount = True
@@ -1102,7 +1093,7 @@ class Uploader:
             strDefaultPath = self.strFileDir.get()
             strSoftwareVersion = self.strSoftwareVersion.get()
             strBoardVersion = self.strBoardVersion.get()
-            strMode = self.inv_txt[self.strMode.get()]
+            strMode = 'Standard' if strBoardVersion == Q_MOTION_BOARD else self.inv_txt[self.strMode.get()]
             self.currentSetting = [strProd, strDefaultPath, strSoftwareVersion, strBoardVersion, strMode]
             logger.info(f"currentSetting: {self.currentSetting}.")
 
@@ -1130,18 +1121,16 @@ class Uploader:
                 strProdPath = strProd
             path = self.strFileDir.get() + '/' + strSoftwareVersion + '/' + strProdPath + '/' + pathBoardVersion + '/'
 
-            if self.OSname == 'x11' or self.OSname == 'aqua':
-                port = '/dev/' + self.strPort.get()
-            else:
-                port = self.strPort.get()
-            logger.info(f"{self.strPort.get()}")
-            if port == ' ' or port == '':
+            port_name = self.strPort.get().strip()
+            logger.info(port_name)
+            if not port_name:
                 # Update status bar before showing message box
                 self.strStatus.set(txt('msgPort'))
                 self.statusBar.update()
                 messagebox.showwarning(txt('Warning'), txt('msgPort'))
                 self.force_focus()
                 return False
+            port = '/dev/' + port_name if self.OSname in ('x11', 'aqua') else port_name
 
             if strBoardVersion in NyBoard_version_list:
                 if self.bFacReset:
@@ -1337,19 +1326,36 @@ class Uploader:
                         self.WriteInstinctPrompts(port)
                     else:
                         pass
-            elif strBoardVersion in BiBoard_version_list:
-                modeName = "Standard"
-                # fnBootLoader = path + 'OpenCatEsp32Standard.ino.bootloader.bin'
-                fnBootLoader = path + 'OpenCatEsp32' + modeName + '.ino.bootloader.bin'
-                # fnPartitions = path + 'OpenCatEsp32Standard.ino.partitions.bin'
-                fnPartitions = path + 'OpenCatEsp32' + modeName + '.ino.partitions.bin'
-                # fnMainFunc = path + 'OpenCatEsp32Standard.ino.bin'
-                fnMainFunc = path + 'OpenCatEsp32' + modeName + '.ino.bin'
-                fnBootApp = path + 'boot_app0.bin'
+            elif strBoardVersion in ESP32_BOARDS:
+                if strBoardVersion == Q_MOTION_BOARD:
+                    chip = 'esp32s3'
+                    firmware = 'OpenCatEsp32S3Standard.ino'
+                    bootloader_address = '0x0'
+                    flash_options = ['--flash_mode', 'keep', '--flash_freq', 'keep', '--flash_size', 'keep']
+                else:
+                    chip = 'esp32'
+                    firmware = 'OpenCatEsp32Standard.ino'
+                    bootloader_address = '0x1000'
+                    flash_options = ['--flash_mode', 'dio', '--flash_freq', '80m', '--flash_size', '4MB']
 
-                filename = [fnBootLoader, fnPartitions, fnBootApp, fnMainFunc]
-                logger.info(f"{filename}")
-                self.strStatus.set(txt('Uploading') + txt('Main function') + ', ' + txt('Time consuming') + '...' )
+                images = [
+                    (bootloader_address, path + firmware + '.bootloader.bin'),
+                    ('0x8000', path + firmware + '.partitions.bin'),
+                    ('0xe000', path + 'boot_app0.bin'),
+                    ('0x10000', path + firmware + '.bin'),
+                ]
+                missing_files = [filename for _, filename in images if not pathlib.Path(filename).is_file()]
+                if missing_files:
+                    status = txt('msgMissingFirmware')
+                    self.strStatus.set(status)
+                    self.statusBar.update()
+                    messagebox.showwarning(txt('Warning'), status + '\n' + '\n'.join(missing_files))
+                    self.force_focus()
+                    return False
+
+                logger.info(f"Firmware images: {images}")
+                self.strStatus.set(txt('msgFirmwareUpgradeInProgress').format(
+                    completion=txt('msgFirmwareUpgradeComplete')))
                 self.statusBar.update()
                 if self.OSname == 'win32':   # Windows
                     esptoolPath = resourcePath + 'esptoolWin/'
@@ -1365,18 +1371,13 @@ class Uploader:
                         return False
                 else:    # Mac
                     esptoolPath = resourcePath + 'esptoolMac/'
-                # print()
                 try:
-                    # check_call(esptoolPath + 'esptool --chip esp32 --port %s --baud 921600 --before default_reset --after hard_reset write_flash -z --flash_mode dio --flash_freq 80m --flash_size 16MB 0x1000 %s 0x8000 %s 0xe000 %s 0x10000 %s' % \
-                    # (port, filename[0], filename[1], filename[2], filename[3]), shell=self.shellOption)
-                    # subprocess.check_call(esptoolPath + 'esptool --chip esp32 --port %s --baud 921600 --before default_reset --after hard_reset write_flash -z --flash_mode dio --flash_freq 80m --flash_size 4MB 0x1000 %s 0x8000 %s 0xe000 %s 0x10000 %s' % \
-                    #     (port, filename[0], filename[1], filename[2], filename[3]), shell=self.shellOption)
                     # Use list form to avoid shell parsing issues with paths containing spaces
-                    cmd = [esptoolPath + 'esptool', '--chip', 'esp32', '--port', port, 
-                           '--baud', '921600', '--before', 'default_reset', '--after', 'hard_reset', 
-                           'write_flash', '-z', '--flash_mode', 'dio', '--flash_freq', '80m', 
-                           '--flash_size', '4MB', '0x1000', filename[0], 
-                           '0x8000', filename[1], '0xe000', filename[2], '0x10000', filename[3]]
+                    cmd = [esptoolPath + 'esptool', '--chip', chip, '--port', port,
+                           '--baud', '921600', '--before', 'default_reset', '--after', 'hard_reset',
+                           'write_flash', '-z', *flash_options]
+                    for address, filename in images:
+                        cmd.extend([address, filename])
                     # Run the program and capture output in real-time
                     # Allow GUI to update display before blocking operation
                     self.win.update_idletasks()
@@ -1490,8 +1491,13 @@ class Uploader:
                     # Status will be set after WriteInstinctPrompts completes
                     pass
                     
-                # Call WriteInstinctPrompts first, then set success status if needed
-                self.WriteInstinctPrompts(port)
+                if self.WriteInstinctPrompts(port) is False:
+                    status = txt('msgFirmwareStartup')
+                    self.strStatus.set(status)
+                    self.statusBar.update()
+                    messagebox.showwarning(txt('Warning'), status)
+                    self.force_focus()
+                    return False
                 
                 # Set success status after WriteInstinctPrompts completes
                 # Only if no errors occurred (bIMUerror will be set if there's an error)
@@ -1504,9 +1510,10 @@ class Uploader:
             if not self.bIMUerror:
                 print('Finish!')
                 # Update status bar before showing message box
-                self.strStatus.set(txt('msgFinish'))
+                completion_message = txt('msgFirmwareUpgradeComplete')
+                self.strStatus.set(completion_message)
                 self.statusBar.update()
-                messagebox.showinfo(title=None, message=txt('msgFinish'))
+                messagebox.showinfo(title=None, message=completion_message)
             self.force_focus()  # force the main interface to get focus
 
             self.lastSetting = self.currentSetting

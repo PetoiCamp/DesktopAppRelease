@@ -218,19 +218,24 @@ If you can not fix the issue, please send the log to support@petoi.com for help.
     'rbnCamera': 'Camera',
     'Parameters':'Parameters',
     'Main function':'Main function',
-    'Time consuming': 'it will take about 30 seconds',
+    'msgFirmwareUpgradeInProgress': 'Upgrading firmware. Wait for the “{completion}” dialog before closing this app.',
+    'msgFirmwareUpgradeComplete': 'Firmware upgrade complete.',
     'btnFacReset':'Factory Reset',
     'tipFacReset':''' After factory reset, you need to do joint calibration, please refer to: 
  https://docs.petoi.com/joint-calibration ''',
     'btnUpgrade':'Upgrade the Firmware',
-    'tipUpgrade':''' Upgrade both the parameters and the main function. 
- * Mandatory if you just downloaded a new version of this software. 
- * You can select \'N\' to preserve the calibration values. ''',
+    'tipUpgrade':''' For NyBoard:
+ Upgrade both the parameters and the main function.
+ * Mandatory if you just downloaded a new version of this software.
+ * You can select \'N\' to preserve the calibration values.
+ For BiBoard and Q_Motion:
+ The app upgrades the firmware, skips resetting the joint calibration
+ parameters and calibrating the IMU, and automatically enters normal startup mode.''',
     'btnUpdateMode': 'Update the Mode Only',
     'tipUpdateMode':''' For NyBoard:
  If you have upgraded the firmware at least once after a new download, 
  it\'s faster to only switch the modes without refreshing the parameters. 
- For BiBoard:
+ For BiBoard and Q_Motion:
  The function of this button is the same as the function of the "Upgrade the Firmware" button.''',
     'Warning': 'Warning',
     'Uploading': 'Uploading ',
@@ -268,8 +273,9 @@ https://www.petoi.com\n''' + dateStr,
 After clicking the "OK" button, the main function firmware will be automatically uploaded.''',
 
     '9685 Calibrated':'PCA9685 has been calibrated successfully!',
-    'msgFinish': 'Firmware upload complete!',
     'msgMode': 'Invalide, please select another mode!',
+    'msgMissingFirmware': 'The following firmware files are missing:',
+    'msgFirmwareStartup': 'The firmware was written, but the board did not confirm startup. Check the serial connection.',
     'caliIMUerrorMessage': '''Please dial the I2C switch to the Arduino side! for more details, refer to:\n
 https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
 Then re-upgrade the firmware.\n''',
@@ -568,8 +574,9 @@ https://www.petoi.com\n''' + dateStr,
     'parameterFinish': '''参数初始化完成！\n
 点击“确定”按钮后，将自动上传主功能固件。''',
     '9685 Calibrated':'PCA9685校准完成！',
-    'msgFinish': '固件上传完成！',
     'msgMode': '无效模式，请选择其他模式！',
+    'msgMissingFirmware': '缺少以下固件文件：',
+    'msgFirmwareStartup': '固件已写入，但未收到主板的启动确认。请检查串口连接。',
     'caliIMUerrorMessage': '''请将 I2C 开关拨到 Arduino 侧。有关更多详细信息，请参阅:\n
 https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
 然后，重新升级固件。\n''',
@@ -589,19 +596,24 @@ https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
     'Voice_RobotArm':'语音_机械臂',
     'Parameters':'参数',
     'Main function':'主程序',
-    'Time consuming': '大约需要30秒',
+    'msgFirmwareUpgradeInProgress': '正在升级固件，请在弹出“{completion}”的提示框后，再关闭此应用程序。',
+    'msgFirmwareUpgradeComplete': '固件升级完成。',
     'btnFacReset':'恢复出厂设置',
     'tipFacReset':''' 恢复出厂设置后，你需要重新校准关节舵机，请参考：
  https://docs.petoi.com/joint-calibration ''',
     'btnUpgrade':'升级固件',
-    'tipUpgrade':''' 升级参数和主程序固件。
+    'tipUpgrade':''' 对于 NyBoard：
+ 升级参数和主程序固件。
  * 如果您初次下载了该软件的新版本，则必须点击此按钮升级固件。
- * 您可以选择 “N” 来保留校准值。''',
+ * 您可以选择 “N” 来保留校准值。
+ 对于 BiBoard 和 Q_Motion：
+ 程序将升级固件，跳过重置关节校准参数和 IMU 校准步骤，
+ 并自动进入正常启动模式。''',
     'btnUpdateMode': '只更新模式',
     'tipUpdateMode':''' 对于NyBoard:
  如果您在下载后至少升级过一次固件，
  只切换模式而不刷新参数固件会更快。
- 对于BiBoard：
+ 对于 BiBoard 和 Q_Motion：
  此按钮的功能与“升级固件”按钮的功能相同。''',
     'Breath':'渐变',
     'Rotate':'旋转',
@@ -876,8 +888,9 @@ https://www.petoi.com\n''' + dateStr,
     'parameterFinish': '''參數初始化完成！\n
 點擊「確定」按鈕後，主功能韌體將自動上傳。''',
     '9685 Calibrated':'PCA9685校準完成！',
-    'msgFinish': '韌體上傳完成!',
     'msgMode': '無效模式，請選擇其他模式!',
+    'msgMissingFirmware': '缺少以下韌體檔案：',
+    'msgFirmwareStartup': '韌體已寫入，但未收到主機板的啟動確認。請檢查序列埠連線。',
     'caliIMUerrorMessage': '''請將 I2C 開關撥到 Arduino 側。有关更多详细信息，請參閱:\n
 https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
 然後，重新升級韌體。\n''',
@@ -897,19 +910,24 @@ https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
     'Voice_RobotArm':'語音_機械臂',
     'Parameters':'參數',
     'Main function':'主程序',
-    'Time consuming': '大約需要30秒',
+    'msgFirmwareUpgradeInProgress': '正在升級韌體，請在顯示「{completion}」的提示視窗後，再關閉此應用程式。',
+    'msgFirmwareUpgradeComplete': '韌體升級完成。',
     'btnFacReset':'恢復出廠設置',
     'tipFacReset':''' 恢復出廠設置後，你需要重新校準關節舵機，請參考：
  https://docs.petoi.com/joint-calibration ''',
     'btnUpgrade':'升級韌體',
-    'tipUpgrade':''' 升級參數和主程式韌體。
+    'tipUpgrade':''' 對於 NyBoard：
+ 升級參數和主程式韌體。
  * 如果您初次下載了該軟體的新版本，則必須點擊此按鈕升級韌體。
- * 您可以選擇 “N” 來保留校準值。''',
+ * 您可以選擇 “N” 來保留校準值。
+ 對於 BiBoard 和 Q_Motion：
+ 程式會升級韌體，跳過重設關節校準參數及 IMU 校準步驟，
+ 並自動進入正常啟動模式。''',
     'btnUpdateMode': '僅更新模式',
     'tipUpdateMode':''' 對於NyBoard:
  如果您在下載後至少升級過一次韌體，
  僅切換模式而不刷新參數韌體會更快。
- 對於BiBoard：
+ 對於 BiBoard 和 Q_Motion：
  此按鈕的功能與「升級韌體」按鈕的功能相同。
  ''',
     'Breath':'漸變',
@@ -1159,19 +1177,25 @@ Wenn Sie das Problem nicht beheben können, senden Sie das Protokoll bitte zur H
     'rbnCamera': 'Kamera',
     'Parameters':'Parameter',
     'Main function':'Hauptfunktion',
-    'Time consuming': 'es dauert etwa 30 Sekunden',
+    'msgFirmwareUpgradeInProgress': 'Die Firmware wird aktualisiert. Schließen Sie die App erst, wenn der Dialog „{completion}“ erscheint.',
+    'msgFirmwareUpgradeComplete': 'Firmware-Update abgeschlossen.',
     'btnFacReset':'Werkseinstellungen zurückgesetzt',
     'tipFacReset':''' Nach dem Zurücksetzen auf die Werkseinstellungen müssen Sie eine gemeinsame Kalibrierung durchführen. 
  Weitere Informationen finden Sie unter: https://docs.petoi.com/joint-calibration ''',
     'btnUpgrade':'Aktualisieren Sie die Firmware',
-    'tipUpgrade':''' Aktualisieren Sie die Parameter und die Firmware des Hauptprogramms. 
- * Obligatorisch, wenn Sie gerade eine neue Version dieser Software heruntergeladen haben. 
- * Sie können "N" wählen, um die Kalibrierungswerte beizubehalten. ''',
+    'tipUpgrade':''' Für NyBoard:
+ Aktualisieren Sie die Parameter und die Firmware des Hauptprogramms.
+ * Obligatorisch, wenn Sie gerade eine neue Version dieser Software heruntergeladen haben.
+ * Sie können "N" wählen, um die Kalibrierungswerte beizubehalten.
+ Für BiBoard und Q_Motion:
+ Die App aktualisiert die Firmware und überspringt das Zurücksetzen der
+ Gelenkkalibrierungsparameter sowie die IMU-Kalibrierung.
+ Anschließend wechselt das Board automatisch in den normalen Startmodus.''',
     'btnUpdateMode': 'Aktualisieren Sie nur den Modus',
     'tipUpdateMode':''' Für NyBoard:
  Wenn Sie die Firmware nach einem erneuten Download mindestens einmal aktualisiert haben, 
  Es ist schneller, nur die Modi zu wechseln, ohne die Parameter zu aktualisieren. 
- Für BiBoard: 
+ Für BiBoard und Q_Motion:
  Die Funktion dieser Taste ist dieselbe wie die Funktion der Taste "Aktualisieren Sie die Firmware".''',
     'Warning': 'Warnung',
     'Uploading': 'Hochladen ',
@@ -1208,8 +1232,9 @@ https://www.petoi.com\n''' + dateStr,
     'parameterFinish': '''Parameter initialisiert! \n
 Nach Klicken auf den "OK"-Button wird die Hauptfunktionsfirmware automatisch hochgeladen.''',
     '9685 Calibrated':'PCA9685 wurde erfolgreich kalibriert!',
-    'msgFinish': 'Firmware-Hochladen abgeschlossen!',
     'msgMode': 'Ungültig, bitte wählen Sie einen anderen Modus!',
+    'msgMissingFirmware': 'Die folgenden Firmwaredateien fehlen:',
+    'msgFirmwareStartup': 'Die Firmware wurde geschrieben. Das Board hat den Start nicht bestätigt. Prüfen Sie die serielle Verbindung.',
     'caliIMUerrorMessage': '''Bitte schalten Sie den I2C-Schalter auf die Arduino-Seite. Weitere Informationen finden Sie unter:\n
 https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
 Aktualisieren Sie dann die Firmware erneut.\n''',
@@ -1473,19 +1498,24 @@ https://docs.petoi.com/extensible-modules/voice-command-module#how-to-debug-if-t
     'rbnCamera': 'กล้อง',
     'Parameters':'พารามิเตอร์',
     'Main function':'ฟังก์ชั่นหลัก',
-    'Time consuming': 'จะใช้เวลาประมาณ 30 วินาที',
+    'msgFirmwareUpgradeInProgress': 'กำลังอัปเกรดเฟิร์มแวร์ โปรดรอจนกว่าหน้าต่าง “{completion}” จะปรากฏก่อนปิดแอปนี้',
+    'msgFirmwareUpgradeComplete': 'อัปเกรดเฟิร์มแวร์เสร็จสมบูรณ์.',
     'btnFacReset':'รีเซ็ตเป็นค่าเริ่มต้นจากโรงงาน',
     'tipFacReset':''' หลังจากการรีเซ็ตเป็นค่าเริ่มต้นจากโรงงาน คุณต้องทำการปรับเทียบร่วม โปรดดูที่: 
  https://docs.petoi.com/joint-calibration ''',
     'btnUpgrade':'อัพเกรดเฟิร์มแวร์',
-    'tipUpgrade':''' อัปเกรดพารามิเตอร์และเฟิร์มแวร์โปรแกรมหลัก
- * จำเป็นหากคุณเพิ่งดาวน์โหลดเวอร์ชันใหม่ของซอฟต์แวร์นี้ 
- * คุณสามารถเลือก "N" เพื่อรักษาค่าการสอบเทียบ ''',
+    'tipUpgrade':''' สำหรับ NyBoard:
+ อัปเกรดพารามิเตอร์และเฟิร์มแวร์โปรแกรมหลัก
+ * จำเป็นหากคุณเพิ่งดาวน์โหลดเวอร์ชันใหม่ของซอฟต์แวร์นี้
+ * คุณสามารถเลือก "N" เพื่อรักษาค่าการสอบเทียบ
+ สำหรับ BiBoard และ Q_Motion:
+ แอปจะอัปเกรดเฟิร์มแวร์ โดยข้ามการรีเซ็ตค่าการสอบเทียบข้อต่อ
+ และการสอบเทียบ IMU จากนั้นบอร์ดจะเข้าสู่โหมดเริ่มต้นปกติโดยอัตโนมัติ''',
     'btnUpdateMode': 'อัปเดตโหมดเท่านั้น',
     'tipUpdateMode':''' สำหรับ NyBoard:
  หากคุณได้อัปเกรดเฟิร์มแวร์อย่างน้อยหนึ่งครั้งหลังจากดาวน์โหลดใหม่ 
  การสลับโหมดเพียงอย่างเดียวโดยไม่รีเฟรชพารามิเตอร์จะเร็วกว่า 
- สำหรับ BiBoard: 
+ สำหรับ BiBoard และ Q_Motion:
  ฟังก์ชันของปุ่มนี้เหมือนกับฟังก์ชันของปุ่ม "อัปเกรดเฟิร์มแวร์"
  ''',
     'Warning': 'คำเตือน',
@@ -1523,8 +1553,9 @@ https://www.petoi.com\n''' + dateStr,
     'parameterFinish': '''ตั้งค่าพารามิเตอร์เสร็จแล้ว! \n
 หลังจากคลิกปุ่ม "ตกลง" แล้ว เฟิร์มแวร์ฟังก์ชันหลักจะถูกอัปโหลดโดยอัตโนมัติ ''',
     '9685 Calibrated':'PCA9685 ได้รับการปรับเทียบเรียบร้อยแล้ว!',
-    'msgFinish': 'การโหลดเฟิร์มแวร์เสร็จสมบูรณ์!',
     'msgMode': 'ไม่ถูกต้อง โปรดเลือกโหมดอื่น!',
+    'msgMissingFirmware': 'ไม่พบไฟล์เฟิร์มแวร์ต่อไปนี้:',
+    'msgFirmwareStartup': 'เขียนเฟิร์มแวร์แล้ว แต่บอร์ดไม่ได้ยืนยันการเริ่มทำงาน โปรดตรวจสอบการเชื่อมต่อพอร์ตอนุกรม',
     'caliIMUerrorMessage': '''โปรดเปลี่ยนสวิตช์ I2C ไปที่ด้าน Arduino สำหรับรายละเอียดเพิ่มเติม โปรดดูที่:\n
 https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
 จากนั้นอัปเกรดเฟิร์姆แวร์ใหม่อีกครั้ง\n''',
@@ -1790,19 +1821,25 @@ Si vous ne parvenez pas à résoudre le problème, veuillez envoyer le journal �
     'rbnCamera': 'Caméra',
     'Parameters':'Paramètres',
     'Main function':'Fonction principale',
-    'Time consuming': 'cela prendra environ 30 secondes',
+    'msgFirmwareUpgradeInProgress': 'Mise à jour du micrologiciel en cours. Attendez le message « {completion} » avant de fermer cette application.',
+    'msgFirmwareUpgradeComplete': 'Mise à jour du micrologiciel terminée.',
     'btnFacReset':'Réinitialisation d\'usine',
     'tipFacReset':''' Après la réinitialisation d\'usine, vous devrez effectuer l\'étalonnage des articulations. Veuillez vous référer à :
      https://docs.petoi.com/joint-calibration ''',
     'btnUpgrade':'Mettre à jour le micrologiciel',
-    'tipUpgrade':''' Mettre à niveau les paramètres et le firmware du programme principal.
-     * Obligatoire si vous venez de télécharger une nouvelle version de ce logiciel.
-     * Vous pouvez sélectionner "N" pour conserver les valeurs d\'étalonnage. ''',
+    'tipUpgrade':''' Pour NyBoard :
+ Mettre à niveau les paramètres et le firmware du programme principal.
+ * Obligatoire si vous venez de télécharger une nouvelle version de ce logiciel.
+ * Vous pouvez sélectionner "N" pour conserver les valeurs d\'étalonnage.
+ Pour BiBoard et Q_Motion :
+ L’application met à jour le micrologiciel et ignore la réinitialisation des
+ paramètres d’étalonnage des articulations et l’étalonnage de l’IMU.
+ La carte passe ensuite automatiquement en mode de démarrage normal.''',
     'btnUpdateMode': 'Mettre à jour uniquement le mode',
     'tipUpdateMode':''' Pour NyBoard:
  Si vous avez déjà mis à jour le micrologiciel au moins une fois après un nouveau téléchargement,
  il est plus rapide de simplement passer d\'un mode à l\'autre sans rafraîchir les paramètres. 
- Pour BiBoard: 
+ Pour BiBoard et Q_Motion :
  La fonction de ce bouton est identique à celle du bouton "Mettre à jour le micrologiciel".''',
      'Warning': 'Avertissement',
     'Uploading': 'Téléchargement en cours ',
@@ -1839,8 +1876,9 @@ https://www.petoi.com\n''' + dateStr,
      'parameterFinish': '''Paramètres initialisés ! \n
 Après avoir cliqué sur le bouton "OK", le firmware de la fonction principale sera automatiquement téléchargé.''',
     '9685 Calibrated':'PCA9685 a été calibré avec succès !',
-    'msgFinish': 'Téléchargement du micrologiciel terminé !',
     'msgMode': 'Mode invalide, veuillez sélectionner un autre mode !',
+    'msgMissingFirmware': 'Les fichiers de micrologiciel suivants sont manquants :',
+    'msgFirmwareStartup': 'Le micrologiciel a été écrit. La carte n’a pas confirmé le démarrage. Vérifiez la connexion série.',
     'caliIMUerrorMessage': '''Veuillez mettre le commutateur I2C sur le côté Arduino. Pour plus de détails, veuillez vous référer à:\n
 https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
 Puis, re-mettez à niveau le firmware.\n''',
@@ -2104,15 +2142,22 @@ https://docs.petoi.com/extensible-modules/voice-command-module#how-to-debug-if-t
     'rbnCamera': 'カメラ',
     'Parameters': 'パラメーター',
     'Main function': 'メイン機能',
-    'Time consuming': '約30秒かかります',
+    'msgFirmwareUpgradeInProgress': 'ファームウェアを更新しています。「{completion}」のダイアログが表示されてから、このアプリを閉じてください。',
+    'msgFirmwareUpgradeComplete': 'ファームウェアの更新が完了しました。',
     'btnFacReset': '工場出荷時設定に戻す',
     'tipFacReset':'ファクトリーリセット後、関節のキャリブレーションを行う必要があります。詳細は次を参照してください：https://docs.petoi.com/joint-calibration',
     'btnUpgrade':'ファームウェアのアップグレード',
-    'tipUpgrade':'パラメータとメインプログラムのファームウェアをアップグレードします。ソフトウェアの新しいバージョンをダウンロードした場合は必須です。キャリブレーション値を保持する場合は、\'N\'を選択できます。',
+    'tipUpgrade':''' NyBoard の場合:
+ パラメータとメインプログラムのファームウェアをアップグレードします。
+ * ソフトウェアの新しいバージョンをダウンロードした場合は必須です。
+ * キャリブレーション値を保持する場合は「N」を選択できます。
+ BiBoard および Q_Motion の場合:
+ ファームウェアをアップグレードします。関節のキャリブレーション値の
+ リセットと IMU のキャリブレーションをスキップし、自動で通常起動モードに入ります。''',
     'btnUpdateMode':'モードのみを更新',
     'tipUpdateMode':''' NyBoardの場合:
  新しいダウンロード後、ファームウェアを少なくとも1回アップグレードした場合、パラメータをリフレッシュせずにモードのみを切り替える方が速くなります。
- BiBoardの場合:
+ BiBoard および Q_Motion の場合:
  このボタンの機能は「ファームウェアのアップグレード」ボタンの機能と同じです。''',
     'Warning':'警告',
     'Uploading':'アップロード中 ',
@@ -2146,8 +2191,9 @@ https://www.petoi.com\n''' + dateStr,
     'parameterFinish':'''パラメータが初期化されました！\n
  「OK」ボタンをクリックすると、メイン機能のファームウェアが自動的にアップロードされます。''',
     '9685 Calibrated':'PCA9685が正常にキャリブレーションされました！',
-    'msgFinish':'ファームウェアのアップロードが完了しました！',
     'msgMode':'無効です。別のモードを選択してください！',
+    'msgMissingFirmware': '次のファームウェアファイルが見つかりません：',
+    'msgFirmwareStartup': 'ファームウェアを書き込みました。ボードの起動を確認できませんでした。シリアル接続を確認してください。',
     'caliIMUerrorMessage': '''I2C スイッチを Arduino 側に切り替えてください。 詳細については、\n
 https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
 を参照してください。
@@ -2413,20 +2459,26 @@ Se non riesci a risolvere il problema, invia il registro a support@petoi.com per
     'rbnCamera': 'Telecamera',
     'Parameters':'Parametri',
     'Main function':'Funzione principale',
-    'Time consuming': 'ci vorranno circa 30 secondi',
+    'msgFirmwareUpgradeInProgress': 'Aggiornamento del firmware in corso. Attendi il messaggio «{completion}» prima di chiudere l’app.',
+    'msgFirmwareUpgradeComplete': 'Aggiornamento del firmware completato.',
     'btnFacReset':'Ripristino delle impostazioni di fabbrica',
     'tipFacReset':''' Dopo il ripristino delle impostazioni di fabbrica, 
  è necessario eseguire la calibrazione del giunto, fare riferimento a: 
  https://docs.petoi.com/joint-calibration ''',
     'btnUpgrade':'Aggiorna il firmware',
-    'tipUpgrade':''' Aggiorna i parametri e il firmware del programma principale. 
- * Obbligatorio se hai appena scaricato una nuova versione di questo software. 
- * È possibile selezionare \'N\' per conservare i valori di calibrazione. ''',
+    'tipUpgrade':''' Per NyBoard:
+ Aggiorna i parametri e il firmware del programma principale.
+ * Obbligatorio se hai appena scaricato una nuova versione di questo software.
+ * È possibile selezionare \'N\' per conservare i valori di calibrazione.
+ Per BiBoard e Q_Motion:
+ L’app aggiorna il firmware e salta il ripristino dei parametri di calibrazione
+ delle articolazioni e la calibrazione dell’IMU.
+ La scheda passa poi automaticamente alla modalità di avvio normale.''',
     'btnUpdateMode': 'Aggiorna solo la modalità',
     'tipUpdateMode':''' Per NyBoard:
  Se hai aggiornato il firmware almeno una volta dopo un nuovo download, 
  è più veloce cambiare solo modalità senza aggiornare i parametri. 
- Per BiBoard: 
+ Per BiBoard e Q_Motion:
  La funzione di questo pulsante è la stessa del pulsante "Aggiorna il firmware".''',
     'Warning': 'Avvertimento',
     'Uploading': 'Caricamento in corso ',
@@ -2462,8 +2514,9 @@ https://www.petoi.com\n''' + dateStr,
     'parameterFinish': '''Parametri inizializzati! \n
 Dopo aver cliccato sul pulsante "OK", il firmware della funzione principale verrà caricato automaticamente.''',
     '9685 Calibrated':'PCA9685 è stato calibrato con successo!',
-    'msgFinish': 'Caricamento del firmware completato!',
     'msgMode': 'Non valido, selezionare un\'altra modalità!',
+    'msgMissingFirmware': 'Mancano i seguenti file del firmware:',
+    'msgFirmwareStartup': 'Il firmware è stato scritto. La scheda non ha confermato l’avvio. Verificare la connessione seriale.',
     'caliIMUerrorMessage': '''Si prega di spostare l\'interruttore I2C sul lato Arduino. Per maggiori dettagli, consultare:\n
 https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
 Quindi, aggiornare nuovamente il firmware.\n''',
@@ -2733,19 +2786,25 @@ Bittle показан в примере ниже.\n
     'rbnCamera': 'Камера',
     'Parameters':'Параметры',
     'Main function':'Основная функция',
-    'Time consuming': 'это займет около 30 секунд',
+    'msgFirmwareUpgradeInProgress': 'Идёт обновление прошивки. Закройте приложение после появления сообщения «{completion}».',
+    'msgFirmwareUpgradeComplete': 'Обновление прошивки завершено.',
     'btnFacReset':'Сброс до заводских настроек',
     'tipFacReset':''' После сброса до заводских настроек, необходимо выполнить калибровку сервоприводов суставов, подробнее: 
  https://docs.petoi.com/joint-calibration ''',
     'btnUpgrade':'Обновить прошивку',
-    'tipUpgrade':''' Обновите как параметры, так и основную функцию. 
- * Обязательно, если только что загрузили новую версию этого программного обеспечения.. 
- * Можно выбрать \'N\' для сохранения значений калибровки. ''',
+    'tipUpgrade':''' Для NyBoard:
+ Обновите как параметры, так и основную функцию.
+ * Обязательно, если только что загрузили новую версию этого программного обеспечения.
+ * Можно выбрать \'N\' для сохранения значений калибровки.
+ Для BiBoard и Q_Motion:
+ Программа обновляет прошивку, пропуская сброс параметров калибровки
+ суставов и калибровку IMU. Затем плата автоматически переходит
+ в обычный режим запуска.''',
     'btnUpdateMode': 'Обновить только режим',
     'tipUpdateMode':''' Для NyBoard:
  Если прошивка обновлялалсь хотябы раз после новой загрузки, 
  это быстрее только для переключения режимов без обновления параметров. 
- Для BiBoard:
+ Для BiBoard и Q_Motion:
  Функция этой кнопки аналогична функции кнопки «Обновить прошивку».''',
     'Warning': 'Предупреждение',
     'Uploading': 'Загрузка ',
@@ -2783,8 +2842,9 @@ https://www.petoi.com\n''' + dateStr,
 После нажатия кнопки «ОК» будет автоматически загружена основная функциональная прошивка.''',
 
     '9685 Calibrated':'PCA9685 успешно откалиброван!',
-    'msgFinish': 'Загрузка прошивки завершена!',
     'msgMode': 'Неверно, выберите другой режим!',
+    'msgMissingFirmware': 'Отсутствуют следующие файлы прошивки:',
+    'msgFirmwareStartup': 'Прошивка записана. Плата не подтвердила запуск. Проверьте подключение к последовательному порту.',
     'caliIMUerrorMessage': '''Пожалуйста, переключите I2C на сторону Arduino! Для получения информации см:\n
 https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
 Затем повторно обновите прошивку.\n''',
