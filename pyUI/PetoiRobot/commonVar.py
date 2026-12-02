@@ -152,7 +152,7 @@ NaJoints = {
     'BittleX+Arm': [3, 4, 5, 6, 7],
     'DoF16' : [],
     'Chero' : [],
-    'Quaddle' : []
+    'Quaddle' : [1]
 }
 
 BittleRScaleNames = [

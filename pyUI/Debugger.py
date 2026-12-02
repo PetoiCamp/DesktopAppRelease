@@ -21,7 +21,8 @@ class Debugger:
     def __init__(self,model,lan):
         global language
         language = lan
-        smartConnectPorts()
+        self.assertDtrRts = normalizeBoardVersion(model, None) != Q_MOTION_BOARD
+        smartConnectPorts(assert_dtr_rts=self.assertDtrRts)
         start = time.time()
         while config.model_ == '':
             if time.time() - start > 5:
@@ -671,7 +672,7 @@ class Debugger:
                     fullPath = portName
                 
                 # Create serial connection
-                serialObj = Communication(fullPath, 115200, 1)
+                serialObj = Communication(fullPath, 115200, 1, assert_dtr_rts=self.assertDtrRts)
                 
                 if not serialObj.main_engine or not serialObj.main_engine.is_open:
                     raise Exception("Failed to open port")
@@ -1030,7 +1031,8 @@ class Debugger:
             # Create condition that checks if we should continue checking
             cond = lambda: not self.stopPortChecking
             try:
-                keepCheckingPort(goodPorts, cond1=cond, check=True, updateFunc=updateCallback)
+                keepCheckingPort(goodPorts, cond1=cond, check=True, updateFunc=updateCallback,
+                                 assert_dtr_rts=self.assertDtrRts)
             except Exception as e:
                 logger.error(f"Error in port checking thread: {e}")
         

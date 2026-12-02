@@ -905,17 +905,16 @@ def testPort(PortList, serialObject, p):
         print('* Port ' + p + ' cannot be opened!')
         raise e
 
-def checkPortList(PortList, allPorts, needTesting=True):
+def checkPortList(PortList, allPorts, needTesting=True, *, assert_dtr_rts=True):
     threads = list()
     global goodPortCount
 
     for p in reversed(allPorts):  # assuming the last one is the most possible port
         # if p == '/dev/ttyAMA0':
         #     continue
-        serialObject = Communication(p, 115200, 1)
+        serialObject = Communication(p, 115200, 1, assert_dtr_rts=assert_dtr_rts)
         if needTesting is True:
-            t = threading.Thread(target=testPort,
-                                 args=(PortList, serialObject, p.split('/')[-1]))    # remove '/dev/' in the port name
+            t = threading.Thread(target=testPort, args=(PortList, serialObject, p.split('/')[-1]))
             threads.append(t)
             t.daemon = True
             t.start()
@@ -927,11 +926,11 @@ def checkPortList(PortList, allPorts, needTesting=True):
     if needTesting is True:
         for t in threads:
             if t.is_alive():
-                # print("t is alive")
-                t.join(timeout=8)
+                t.join(timeout=8 if assert_dtr_rts else None)
 
 
-def keepCheckingPort(portList, cond1=None, check=True, updateFunc = lambda:None, probe_new_ports=True):
+def keepCheckingPort(portList, cond1=None, check=True, updateFunc = lambda:None,
+                     probe_new_ports=True, *, assert_dtr_rts=True):
     # portList is a dictionary, the structure is {SerialPort Object(<class 'SerialCommunication.Communication'>): portName(string), ...}
     # allPorts is a string list which delete the duplicated port(Reserve the name of the serial port that contains the usbmodem)
     # portStrList is the serial port string list
@@ -959,7 +958,7 @@ def keepCheckingPort(portList, cond1=None, check=True, updateFunc = lambda:None,
             # newPort = list(set(currentPorts) - set(allPorts))
             if check and _allow_probe_new():
                 time.sleep(0.5)
-                checkPortList(portList, newPort)
+                checkPortList(portList, newPort, assert_dtr_rts=assert_dtr_rts)
             else:
                 for p in newPort:
                     logger.debug(f"Adding serial port: {p}")
@@ -1166,7 +1165,7 @@ def savePortsToConfig(allPortsList, validPortsList):
 
 
 # smart connect serial ports with smart configuration
-def smartConnectPorts():
+def smartConnectPorts(*, assert_dtr_rts=True, prompt_replug=True):
     """
     Smart auto-connect serial ports with persistent configuration.
     Optimized strategy: only probes valid ports and newly added ports, avoiding repeat checks on known-bad ports.
@@ -1188,6 +1187,8 @@ def smartConnectPorts():
 
     # Abort if the system reports no serial devices
     if len(allPorts) == 0:
+        if not prompt_replug:
+            return []
         if not config.SHOW_GUI:
             print('No port found! Please make sure the serial port can be recognized by the computer first.')
             sys.exit(1)
@@ -1241,7 +1242,7 @@ def smartConnectPorts():
         
         try:
             print(f'Trying port: {portName}...')
-            serialObject = Communication(fullPort, 115200, 1)
+            serialObject = Communication(fullPort, 115200, 1, assert_dtr_rts=assert_dtr_rts)
             # Spawn thread to probe this port
             t = threading.Thread(target=testPort, args=(goodPorts, serialObject, portName))
             threads.append(t)
@@ -1251,10 +1252,10 @@ def smartConnectPorts():
             print(f'* Port {portName} cannot be opened!')
             logger.debug(f'Error opening port {portName}: {e}')
     
-    # Wait for probe threads (up to 8s each if still alive)
+    # Let the Q_Motion probe finish before falling back to Replug mode.
     for t in threads:
         if t.is_alive():
-            t.join(timeout=8)
+            t.join(timeout=8 if assert_dtr_rts else None)
     
     # Collect names of ports that connected successfully
     for serialObj, portName in goodPorts.items():
@@ -1264,12 +1265,17 @@ def smartConnectPorts():
     
     # If nothing connected, optionally enter replug flow (GUI mode)
     if len(newValidPorts) == 0:
-        print('No port found! Please make sure the serial port can be recognized by the computer first.')
+        if not prompt_replug:
+            return []
+        if CheckList:
+            print('No Petoi device responded on the tested serial ports: ' + ', '.join(CheckList))
+        else:
+            print('No port found! Please make sure the serial port can be recognized by the computer first.')
         if not config.SHOW_GUI:
             sys.exit(1)
         else:
             print('Replug mode')
-            replug(goodPorts)
+            replug(goodPorts, assert_dtr_rts=assert_dtr_rts)
             if goodPorts:
                 # Collect names after replug retry
                 for serialObj, portName in goodPorts.items():
@@ -1317,7 +1323,7 @@ def connectPort(PortList, needTesting=True, needSendTask=True, needOpenPort=True
             portStrList.insert(0, portName)    # remove '/dev/' in the port name
 
                                 
-def replug(PortList, needSendTask=True, needOpenPort=True):
+def replug(PortList, needSendTask=True, needOpenPort=True, *, assert_dtr_rts=True):
     global timePassed
     print('Please disconnect and reconnect the device from the COMPUTER side')
     
@@ -1392,7 +1398,7 @@ def replug(PortList, needSendTask=True, needOpenPort=True):
                                 continue
                         
                             logger.info(f"Connected to serial port: {p}")
-                            serialObject = Communication(p, 115200, 1)
+                            serialObject = Communication(p, 115200, 1, assert_dtr_rts=assert_dtr_rts)
                             PortList.update({serialObject: portName})
                             
                             # Mark this device as connected before sendTask to avoid blocking
@@ -1483,13 +1489,13 @@ def replug(PortList, needSendTask=True, needOpenPort=True):
                 else:
                     labelT.destroy()
                     label.destroy()
-                    manualSelect(PortList, window, needSendTask, needOpenPort)
+                    manualSelect(PortList, window, needSendTask, needOpenPort, assert_dtr_rts=assert_dtr_rts)
                 return
 
         if time.time() - start > thres:
             labelT.destroy()
             label.destroy()
-            manualSelect(PortList, window, needSendTask, needOpenPort)
+            manualSelect(PortList, window, needSendTask, needOpenPort, assert_dtr_rts=assert_dtr_rts)
             return
         elif (time.time() - start) % 1 < 0.1:
             print(thres - round(time.time() - start) // 1)
@@ -1499,7 +1505,7 @@ def replug(PortList, needSendTask=True, needOpenPort=True):
     window.focus_force()  # new window gets focus
     window.mainloop()
     
-def selectList(PortList,ls,win, portMap, needSendTask=True, needOpenPort=True):
+def selectList(PortList,ls,win, portMap, needSendTask=True, needOpenPort=True, *, assert_dtr_rts=True):
     
     global goodPortCount, manuallySelectedPort
     success = False
@@ -1515,7 +1521,7 @@ def selectList(PortList,ls,win, portMap, needSendTask=True, needOpenPort=True):
             print(p)
             print(p.split('/')[-1])
             if needOpenPort is True:
-                serialObject = Communication(p, 115200, 1)
+                serialObject = Communication(p, 115200, 1, assert_dtr_rts=assert_dtr_rts)
                 PortList.update({serialObject: p.split('/')[-1]})
             portStrList.append(p.split('/')[-1])
             goodPortCount += 1
@@ -1539,7 +1545,7 @@ def selectList(PortList,ls,win, portMap, needSendTask=True, needOpenPort=True):
     if error_msg and not success:
         tk.messagebox.showwarning(title=txt('Warning'), message=error_msg)
 
-def manualSelect(PortList, window, needSendTask=True, needOpenPort=True):
+def manualSelect(PortList, window, needSendTask=True, needOpenPort=True, *, assert_dtr_rts=True):
     # allPorts = deleteDuplicatedUsbSerial(Communication.Print_Used_Com())
     allPorts = Communication.Print_Used_Com()
     
@@ -1590,7 +1596,8 @@ def manualSelect(PortList, window, needSendTask=True, needOpenPort=True):
         ports = Communication.Print_Used_Com()
         populate_listbox(ports)
 
-    bu = tk.Button(window, text=txt('OK'), command=lambda:selectList(PortList, ls, window, portMap, needSendTask, needOpenPort))
+    bu = tk.Button(window, text=txt('OK'), command=lambda: selectList(
+        PortList, ls, window, portMap, needSendTask, needOpenPort, assert_dtr_rts=assert_dtr_rts))
     bu.grid(row=2, column=1, sticky='n', padx=5, pady=5)
     bu2 = tk.Button(window, text=txt('Refresh'), command=lambda:refreshBox(ls))
     bu2.grid(row=1, column=1, sticky='n', padx=5)

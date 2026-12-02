@@ -430,12 +430,11 @@ class SkillComposer:
     def __init__(self,model, lan):
         global language
         language = lan
-        start = time.time()
-        while config.model_ == '':
-            if time.time()-start > 5:
-                config.model_ = model
-                print('Use the model set in the UI interface.')
-            time.sleep(0.01)
+        assert_dtr_rts = normalizeBoardVersion(model, None) != Q_MOTION_BOARD
+        smartConnectPorts(assert_dtr_rts=assert_dtr_rts, prompt_replug=False)
+        if not config.model_:
+            config.model_ = model
+            print('Use the model set in the UI interface.')
         self.configName = normalizeModelName(config.model_)
         config.model_ = config.model_.replace(' ','')
         if config.model_== 'BittleX':
@@ -482,7 +481,6 @@ class SkillComposer:
         self.postureTable = postureDict[self.model]
         self.scaleNames = scaleNames[self.model]
 
-        ports = goodPorts
         self.window = Tk()
         self.sliders = list()
         self.values = list()
@@ -491,7 +489,8 @@ class SkillComposer:
         self.binderValue = list()
         self.binderButton = list()
         self.previousBinderValue = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-        self.keepChecking = False
+        self.keepChecking = bool(goodPorts)
+        self.boardVer = config.version_
         self.ws_client = None
         self.wifiIpVar = StringVar(value="192.168.")
         self.wifiConnectButton = None
@@ -587,6 +586,8 @@ class SkillComposer:
 
         self.window.focus_force()    # force the main interface to get focus
         self.ready = 1
+        if self.keepChecking:
+            self._start_serial_monitor()
         self.window.mainloop()
 
 
@@ -725,6 +726,8 @@ class SkillComposer:
             stt = NORMAL
             if i in NaJoints[self.model]:
                 clr = 'light yellow'
+                if self.model == 'Quaddle':
+                    stt = DISABLED
             else:
                 clr = 'yellow'
             if self.is6dof:
@@ -880,8 +883,7 @@ class SkillComposer:
     def deacGyro(self):
         self.boardVer = config.version_
         # printH("boardVer:", self.boardVer)
-        # Check if boardVer is empty or None to avoid IndexError
-        if not self.boardVer or len(self.boardVer) == 0:
+        if not self.boardVer:
             logger.warning(f"boardVer is empty, skipping gyro deactivation. config.version_: '{config.version_}'")
             return
         if self.boardVer[0] == 'N':
@@ -950,8 +952,6 @@ class SkillComposer:
             tip(button, txt(tipDial[i]))
         # for i in range(len(dialTable)):
         #     printH(list(dialTable)[i], self.dialValue[i].get())
-        self.deacGyro()
-
         self.createPortMenu()
         
         wifiEntry = Entry(self.frameDial, textvariable=self.wifiIpVar, width=18)
@@ -987,7 +987,7 @@ class SkillComposer:
         tip(self.portMenu, txt('tipPortMenu'))
 
     def updatePortMenu(self):
-        print('***@@@ update menu function started')#debug
+        logger.debug("Updating port menu")
         self.options = list(goodPorts.values())
         menu = self.portMenu['menu']
         menu.delete(0, 'end')
@@ -1029,7 +1029,7 @@ class SkillComposer:
             self.window.after(600, self._try_auto_wifi_from_serial_thread)
             # probe with '?' finishes shortly after ports appear — align UI to board model
             self.window.after(1500, self.sync_ui_from_hardware_model_after_connect)
-        print('***@@@ update menu function ended')#debug
+        logger.debug("Finished updating port menu")
 
     def sync_ui_from_hardware_model_after_connect(self):
         """Rebuild controller when runtime config.model_ (serial/WiFi ?) differs from the Model menu (self.configName)."""
@@ -2874,17 +2874,17 @@ class SkillComposer:
                 if self.binderValue[idx].get() == 0:
                     self.frameData[frame_idx] = value
                     if -126 < value < 126:
-                        print(f"DEBUG: Sending I command for Chero-like joint {idx}: I {idx} {value}")
+                        logger.debug("Sending I command for Chero-like joint %s: I %s %s", idx, idx, value)
                         self.composeSend(ports, ['I', [idx, value], 0.05])
                     else:
                         # Special handling for Chero-like joint 0 (head pan) - use m0 command for large angles
                         if idx == 0:
                             # Send ASCII 'm' with the original angle (no division by 2)
                             adjusted_angle = value
-                            print(f"DEBUG: Sending m command for Chero-like head pan joint 0: m 0 {adjusted_angle}")
+                            logger.debug("Sending m command for Chero-like head pan joint 0: m 0 %s", adjusted_angle)
                             self.composeSend(ports, ['m', [0, adjusted_angle], 0.05])
                         else:
-                            print(f"DEBUG: Sending i command for Chero-like joint {idx}: i {idx} {value}")
+                            logger.debug("Sending i command for Chero-like joint %s: i %s %s", idx, idx, value)
                             self.composeSend(ports, ['i', [idx, value], 0.05])
                 else:
                     diff = value - self.frameData[frame_idx]
@@ -2908,14 +2908,14 @@ class SkillComposer:
                             joint0_angle = cheroJoints[0]
                             # Clamp joint 0 to valid range for L command
                             cheroJoints[0] = max(min(joint0_angle, 125), -125)
-                            print(f"DEBUG: Sending L command with clamped joint 0, then m command for large angle")
+                            logger.debug("Sending L command with clamped joint 0, then m command for large angle")
                             self.composeSend(ports, ['L', cheroJoints, 0.01])  # Send L command first with short delay
                             # Then send separate m command for joint 0 with correct large angle
                             adjusted_angle = joint0_angle
-                            print(f"DEBUG: Sending m command for Chero-like head pan joint 0: m 0 {adjusted_angle}")
+                            logger.debug("Sending m command for Chero-like head pan joint 0: m 0 %s", adjusted_angle)
                             self.composeSend(ports, ['m', [0, adjusted_angle], 0.05])
                         else:
-                            print(f"DEBUG: Sending L command for all Chero-like joints: L {cheroJoints}")
+                            logger.debug("Sending L command for all Chero-like joints: L %s", cheroJoints)
                             self.composeSend(ports, ['L', cheroJoints, 0.05])
                     elif len(indexedList):
                         # Check if Chero-like joint 0 has large angle and handle separately
@@ -2929,14 +2929,14 @@ class SkillComposer:
                             if joint_idx == 0 and (joint_angle < -125 or joint_angle > 125):
                                 # Handle Chero-like joint 0 with large angle using m command (no division by 2)
                                 adjusted_angle = joint_angle
-                                print(f"DEBUG: Sending m command for bound Chero-like head pan joint 0: m 0 {adjusted_angle}")
+                                logger.debug("Sending m command for bound Chero-like head pan joint 0: m 0 %s", adjusted_angle)
                                 self.composeSend(ports, ['m', [0, adjusted_angle], 0.05])
                             else:
                                 normal_joints.extend([joint_idx, joint_angle])
                         
                         # Send normal joints with I command if any remain
                         if normal_joints:
-                            print(f"DEBUG: Sending I command for bound Chero joints: I {normal_joints}")
+                            logger.debug("Sending I command for bound Chero joints: I %s", normal_joints)
                             self.composeSend(ports, ['I', normal_joints, 0.05])
             else:
                 # Original logic for other models
@@ -3181,6 +3181,16 @@ class SkillComposer:
             allPorts = copy.deepcopy(currentPorts)
     """
     
+    def _start_serial_monitor(self):
+        assert_dtr_rts = normalizeBoardVersion(self.configName, None) != Q_MOTION_BOARD
+        monitor = threading.Thread(
+            target=keepCheckingPort,
+            args=(goodPorts, lambda: self.keepChecking, True, self.updatePortMenu),
+            kwargs={"probe_new_ports": lambda: not self._ws_ready(), "assert_dtr_rts": assert_dtr_rts},
+            daemon=True,
+        )
+        monitor.start()
+
     def dial(self, i):
         if self.ready == 1:
             global ports
@@ -3200,31 +3210,13 @@ class SkillComposer:
                 else:
                     self.dialValue[0].set(True)
                     self.frameDial.winfo_children()[1].update()
-                    # goodPorts = {}
-                    # connectPort(goodPorts)
-                    smartConnectPorts()
-                    
-                    printH('***@@@ good ports', goodPorts)
-                    #                    self.portMenu.destroy()
-                    #                    self.createPortMenu()
-
+                    assert_dtr_rts = normalizeBoardVersion(self.configName, None) != Q_MOTION_BOARD
+                    smartConnectPorts(assert_dtr_rts=assert_dtr_rts)
                     self.keepChecking = True
-                    t = threading.Thread(
-                        target=keepCheckingPort,
-                        args=(goodPorts, lambda: self.keepChecking, True, self.updatePortMenu),
-                        kwargs={"probe_new_ports": lambda: not self._ws_ready()},
-                    )
-                    t.daemon = True
-                    t.start()
+                    self._start_serial_monitor()
                     self.composeSend(ports, ['b', [10, 90], 0])
                     if len(goodPorts) > 0:
-                        self.frameDial.winfo_children()[1].config(text=txt('Connected'), fg='green')
-                        self.deacGyro()
                         self.window.after(800, self.sync_ui_from_hardware_model_after_connect)
-                        # for b in buttons:
-                        #     b.config(state = NORMAL)
-                    else:
-                        self.frameDial.winfo_children()[1].config(text=txt('Listening'), fg='orange')
                 # self.frameDial.winfo_children()[1].update()
                 self.updatePortMenu()
             elif len(goodPorts) > 0 or self._ws_ready():
