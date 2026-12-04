@@ -365,12 +365,7 @@ class Uploader:
         fmUpload.columnconfigure(1, weight=1)
         fmUpload.rowconfigure(0, weight=1)
 
-        fmStatus = ttk.Frame(self.win)
-        fmStatus.grid(row=2, columnspan=3, ipadx=2, padx=2, pady=5, sticky=W + E + N + S)
-        self.statusBar = ttk.Label(fmStatus, textvariable=self.strStatus, font=('Arial', 16), relief=SUNKEN)
-        self.statusBar.grid(row=0, ipadx=5, padx=5, sticky=W + E + N + S)
-        fmStatus.columnconfigure(0, weight=1)
-        fmStatus.bind('<Configure>', lambda event: self.statusBar.configure(wraplength=max(1, event.width - 20)))
+        self.buildStatusBar()
 
         # Console frame for displaying log file content
         fmConsole = ttk.Frame(self.win)
@@ -422,6 +417,43 @@ class Uploader:
         
         # Set up custom logging handler to redirect logs to Console
         self.setupConsoleLogging()
+
+    def buildStatusBar(self):
+        frame = ttk.Frame(self.win)
+        frame.grid(row=2, columnspan=3, ipadx=2, padx=2, pady=5, sticky=W + E + N + S)
+        frame.columnconfigure(0, weight=1)
+        style = ttk.Style(self.win)
+        self.statusBar = Text(frame, font=('Arial', 16), relief=SUNKEN, borderwidth=1,
+                              background=style.lookup('TLabel', 'background', default=self.win.cget('background')),
+                              foreground=style.lookup('TLabel', 'foreground', default='black'),
+                              width=1, height=1, wrap=WORD, padx=5, pady=1,
+                              state=DISABLED, cursor='arrow', takefocus=False, highlightthickness=0)
+        self.statusBar.grid(row=0, padx=5, sticky=W + E + N + S)
+        self.statusBar.tag_configure('completion', foreground='red')
+        self.statusBar.bind('<Configure>', self.resizeStatusBar)
+        self.strStatus.trace_add('write', self.renderStatus)
+
+    def resizeStatusBar(self, event=None):
+        wrapped_lines = self.statusBar.count('1.0', 'end - 1c', 'displaylines')
+        height = 1 + (wrapped_lines[0] if wrapped_lines else 0)
+        if self.statusBar.cget('height') != height:
+            self.statusBar.configure(height=height)
+
+    def renderStatus(self, *_):
+        self.statusBar.configure(state=NORMAL)
+        self.statusBar.delete('1.0', END)
+        self.statusBar.insert('1.0', self.strStatus.get())
+        self.statusBar.configure(state=DISABLED)
+        self.resizeStatusBar()
+
+    def showUpgradeInProgress(self):
+        template = txt('msgFirmwareUpgradeInProgress')
+        completion = txt('msgFirmwareUpgradeComplete')
+        prefix, _, _ = template.partition('{completion}')
+        self.strStatus.set(template.format(completion=completion))
+        start = self.statusBar.index(f'1.0 + {len(prefix)} chars')
+        self.statusBar.tag_add('completion', start, f'{start} + {len(completion)} chars')
+        self.statusBar.update()
 
     def uploadeModeOnly(self):
         self.bParaUpload = False
@@ -1354,9 +1386,7 @@ class Uploader:
                     return False
 
                 logger.info(f"Firmware images: {images}")
-                self.strStatus.set(txt('msgFirmwareUpgradeInProgress').format(
-                    completion=txt('msgFirmwareUpgradeComplete')))
-                self.statusBar.update()
+                self.showUpgradeInProgress()
                 if self.OSname == 'win32':   # Windows
                     esptoolPath = resourcePath + 'esptoolWin/'
                 elif self.OSname == 'x11':  # Linux

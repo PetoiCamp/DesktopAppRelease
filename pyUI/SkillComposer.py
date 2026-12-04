@@ -726,14 +726,13 @@ class SkillComposer:
             stt = NORMAL
             if i in NaJoints[self.model]:
                 clr = 'light yellow'
-                if self.model == 'Quaddle':
-                    stt = DISABLED
+                stt = DISABLED
             else:
                 clr = 'yellow'
             if self.is6dof:
-                # For Chero, joints 2,3,4,5 should have side labels corresponding to DoF16 joints 8,9,10,11
+                # For Chero, Quaddle joints 2,3,4,5 should have side labels corresponding to DoF16 joints 8,9,10,11
                 if i in range(2, 6):  # Joints 2,3,4,5
-                    # Map Chero joints 2,3,4,5 to DoF16 joints 8,9,10,11 labels
+                    # Map Chero and Quaddle joints 2,3,4,5 to DoF16 joints 8,9,10,11 labels
                     dof16_index = i + 6  # 2->8, 3->9, 4->10, 5->11
                     sideLabel = txt(sideNames[dof16_index % 8]) + '\n'
                 else:

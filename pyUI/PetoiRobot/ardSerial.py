@@ -37,7 +37,7 @@ if config.SHOW_GUI:
     def txt(key):
         return language.get(key, textEN[key])
 
-ardSerialDate = "Aug. 26, 2026"
+ardSerialDate = "Dec. 2, 2026"
 logger.info(f"ardSerial date: {ardSerialDate}")
 
 def encode(in_str, encoding='utf-8'):

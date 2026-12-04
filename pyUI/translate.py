@@ -1,5 +1,5 @@
-versionNum = '1.2.10 beta'
-dateStr = '2026-08-05'
+versionNum = '1.2.10'
+dateStr = '2026-12-03'
 
 textEN = {
     'lan':'English',
@@ -221,8 +221,12 @@ If you can not fix the issue, please send the log to support@petoi.com for help.
     'msgFirmwareUpgradeInProgress': 'Upgrading firmware. Wait for the “{completion}” dialog before closing this app.',
     'msgFirmwareUpgradeComplete': 'Firmware upgrade complete.',
     'btnFacReset':'Factory Reset',
-    'tipFacReset':''' After factory reset, you need to do joint calibration, please refer to: 
- https://docs.petoi.com/joint-calibration ''',
+    'tipFacReset':''' For NyBoard:
+ After factory reset, recalibrate the joints. See
+ https://docs.petoi.com/joint-calibration
+ For BiBoard and Q_Motion:
+ The app asks separately whether to reset the joint calibration
+ parameters and whether to calibrate the IMU.''',
     'btnUpgrade':'Upgrade the Firmware',
     'tipUpgrade':''' For NyBoard:
  Upgrade both the parameters and the main function.
@@ -599,8 +603,11 @@ https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
     'msgFirmwareUpgradeInProgress': '正在升级固件，请在弹出“{completion}”的提示框后，再关闭此应用程序。',
     'msgFirmwareUpgradeComplete': '固件升级完成。',
     'btnFacReset':'恢复出厂设置',
-    'tipFacReset':''' 恢复出厂设置后，你需要重新校准关节舵机，请参考：
- https://docs.petoi.com/joint-calibration ''',
+    'tipFacReset':''' 对于 NyBoard：
+ 恢复出厂设置后，你需要重新校准关节舵机，请参考：
+ https://docs.petoi.com/joint-calibration
+ 对于 BiBoard 和 Q_Motion：
+ 程序会分别弹窗询问是否清零关节校准参数、是否校准 IMU。''',
     'btnUpgrade':'升级固件',
     'tipUpgrade':''' 对于 NyBoard：
  升级参数和主程序固件。
@@ -913,8 +920,11 @@ https://docs.petoi.com/desktop-app/firmware-uploader#nyboard-version \n
     'msgFirmwareUpgradeInProgress': '正在升級韌體，請在顯示「{completion}」的提示視窗後，再關閉此應用程式。',
     'msgFirmwareUpgradeComplete': '韌體升級完成。',
     'btnFacReset':'恢復出廠設置',
-    'tipFacReset':''' 恢復出廠設置後，你需要重新校準關節舵機，請參考：
- https://docs.petoi.com/joint-calibration ''',
+    'tipFacReset':''' 對於 NyBoard：
+ 恢復出廠設置後，你需要重新校準關節舵機，請參考：
+ https://docs.petoi.com/joint-calibration
+ 對於 BiBoard 和 Q_Motion：
+ 程式會分別彈出視窗，詢問是否將關節校準參數歸零、是否校準 IMU。''',
     'btnUpgrade':'升級韌體',
     'tipUpgrade':''' 對於 NyBoard：
  升級參數和主程式韌體。
@@ -1180,8 +1190,12 @@ Wenn Sie das Problem nicht beheben können, senden Sie das Protokoll bitte zur H
     'msgFirmwareUpgradeInProgress': 'Die Firmware wird aktualisiert. Schließen Sie die App erst, wenn der Dialog „{completion}“ erscheint.',
     'msgFirmwareUpgradeComplete': 'Firmware-Update abgeschlossen.',
     'btnFacReset':'Werkseinstellungen zurückgesetzt',
-    'tipFacReset':''' Nach dem Zurücksetzen auf die Werkseinstellungen müssen Sie eine gemeinsame Kalibrierung durchführen. 
- Weitere Informationen finden Sie unter: https://docs.petoi.com/joint-calibration ''',
+    'tipFacReset':''' Für NyBoard:
+ Kalibrieren Sie nach dem Zurücksetzen die Gelenke neu. Anleitung:
+ https://docs.petoi.com/joint-calibration
+ Für BiBoard und Q_Motion:
+ Die App fragt separat, ob die Gelenkkalibrierungsparameter zurückgesetzt
+ werden sollen und ob die IMU kalibriert werden soll.''',
     'btnUpgrade':'Aktualisieren Sie die Firmware',
     'tipUpgrade':''' Für NyBoard:
  Aktualisieren Sie die Parameter und die Firmware des Hauptprogramms.
@@ -1501,8 +1515,12 @@ https://docs.petoi.com/extensible-modules/voice-command-module#how-to-debug-if-t
     'msgFirmwareUpgradeInProgress': 'กำลังอัปเกรดเฟิร์มแวร์ โปรดรอจนกว่าหน้าต่าง “{completion}” จะปรากฏก่อนปิดแอปนี้',
     'msgFirmwareUpgradeComplete': 'อัปเกรดเฟิร์มแวร์เสร็จสมบูรณ์.',
     'btnFacReset':'รีเซ็ตเป็นค่าเริ่มต้นจากโรงงาน',
-    'tipFacReset':''' หลังจากการรีเซ็ตเป็นค่าเริ่มต้นจากโรงงาน คุณต้องทำการปรับเทียบร่วม โปรดดูที่: 
- https://docs.petoi.com/joint-calibration ''',
+    'tipFacReset':''' สำหรับ NyBoard:
+ หลังจากรีเซ็ตเป็นค่าเริ่มต้นจากโรงงาน ให้ปรับเทียบข้อต่อใหม่ ดูวิธีได้ที่:
+ https://docs.petoi.com/joint-calibration
+ สำหรับ BiBoard และ Q_Motion:
+ แอปจะถามแยกกันว่าต้องการรีเซ็ตค่าการปรับเทียบข้อต่อหรือไม่
+ และต้องการปรับเทียบ IMU หรือไม่''',
     'btnUpgrade':'อัพเกรดเฟิร์มแวร์',
     'tipUpgrade':''' สำหรับ NyBoard:
  อัปเกรดพารามิเตอร์และเฟิร์มแวร์โปรแกรมหลัก
@@ -1824,8 +1842,12 @@ Si vous ne parvenez pas à résoudre le problème, veuillez envoyer le journal �
     'msgFirmwareUpgradeInProgress': 'Mise à jour du micrologiciel en cours. Attendez le message « {completion} » avant de fermer cette application.',
     'msgFirmwareUpgradeComplete': 'Mise à jour du micrologiciel terminée.',
     'btnFacReset':'Réinitialisation d\'usine',
-    'tipFacReset':''' Après la réinitialisation d\'usine, vous devrez effectuer l\'étalonnage des articulations. Veuillez vous référer à :
-     https://docs.petoi.com/joint-calibration ''',
+    'tipFacReset':''' Pour NyBoard :
+ Après la réinitialisation d’usine, étalonnez à nouveau les articulations.
+ https://docs.petoi.com/joint-calibration
+ Pour BiBoard et Q_Motion :
+ L’application vous demande séparément si vous souhaitez réinitialiser
+ les paramètres d’étalonnage des articulations et si vous souhaitez étalonner l’IMU.''',
     'btnUpgrade':'Mettre à jour le micrologiciel',
     'tipUpgrade':''' Pour NyBoard :
  Mettre à niveau les paramètres et le firmware du programme principal.
@@ -2145,7 +2167,12 @@ https://docs.petoi.com/extensible-modules/voice-command-module#how-to-debug-if-t
     'msgFirmwareUpgradeInProgress': 'ファームウェアを更新しています。「{completion}」のダイアログが表示されてから、このアプリを閉じてください。',
     'msgFirmwareUpgradeComplete': 'ファームウェアの更新が完了しました。',
     'btnFacReset': '工場出荷時設定に戻す',
-    'tipFacReset':'ファクトリーリセット後、関節のキャリブレーションを行う必要があります。詳細は次を参照してください：https://docs.petoi.com/joint-calibration',
+    'tipFacReset':''' NyBoard の場合:
+ 工場出荷時設定に戻した後、関節のキャリブレーションを行ってください。
+ https://docs.petoi.com/joint-calibration
+ BiBoard および Q_Motion の場合:
+ 関節のキャリブレーション値をリセットするかどうかと、
+ IMU をキャリブレーションするかどうかを、アプリが個別に確認します。''',
     'btnUpgrade':'ファームウェアのアップグレード',
     'tipUpgrade':''' NyBoard の場合:
  パラメータとメインプログラムのファームウェアをアップグレードします。
@@ -2462,9 +2489,12 @@ Se non riesci a risolvere il problema, invia il registro a support@petoi.com per
     'msgFirmwareUpgradeInProgress': 'Aggiornamento del firmware in corso. Attendi il messaggio «{completion}» prima di chiudere l’app.',
     'msgFirmwareUpgradeComplete': 'Aggiornamento del firmware completato.',
     'btnFacReset':'Ripristino delle impostazioni di fabbrica',
-    'tipFacReset':''' Dopo il ripristino delle impostazioni di fabbrica, 
- è necessario eseguire la calibrazione del giunto, fare riferimento a: 
- https://docs.petoi.com/joint-calibration ''',
+    'tipFacReset':''' Per NyBoard:
+ Dopo il ripristino delle impostazioni di fabbrica, ricalibra le articolazioni.
+ https://docs.petoi.com/joint-calibration
+ Per BiBoard e Q_Motion:
+ L’app chiede separatamente se azzerare i parametri di calibrazione
+ delle articolazioni e se calibrare l’IMU.''',
     'btnUpgrade':'Aggiorna il firmware',
     'tipUpgrade':''' Per NyBoard:
  Aggiorna i parametri e il firmware del programma principale.
@@ -2789,8 +2819,12 @@ Bittle показан в примере ниже.\n
     'msgFirmwareUpgradeInProgress': 'Идёт обновление прошивки. Закройте приложение после появления сообщения «{completion}».',
     'msgFirmwareUpgradeComplete': 'Обновление прошивки завершено.',
     'btnFacReset':'Сброс до заводских настроек',
-    'tipFacReset':''' После сброса до заводских настроек, необходимо выполнить калибровку сервоприводов суставов, подробнее: 
- https://docs.petoi.com/joint-calibration ''',
+    'tipFacReset':''' Для NyBoard:
+ После сброса до заводских настроек откалибруйте сервоприводы суставов.
+ https://docs.petoi.com/joint-calibration
+ Для BiBoard и Q_Motion:
+ Программа отдельно спрашивает, сбросить ли параметры калибровки
+ суставов и выполнить ли калибровку IMU.''',
     'btnUpgrade':'Обновить прошивку',
     'tipUpgrade':''' Для NyBoard:
  Обновите как параметры, так и основную функцию.
