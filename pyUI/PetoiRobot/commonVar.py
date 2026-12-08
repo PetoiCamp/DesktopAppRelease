@@ -202,6 +202,11 @@ def normalizeBoardVersion(model, board_version):
         return NyBoard_version
     return board_version
 
+def assertSerialControlLines(board_version):
+    """Use the legacy serial open behavior on macOS for Q_Motion and BiBoard."""
+    return platform.system() == "Darwin" or board_version != Q_MOTION_BOARD
+
+
 def displayName(name):
     name = normalizeModelName(name)
     if 'Bittle' in name and 'Bittle' != name:

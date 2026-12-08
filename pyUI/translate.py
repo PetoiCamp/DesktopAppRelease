@@ -1,5 +1,5 @@
 versionNum = '1.2.10'
-dateStr = '2026-12-03'
+dateStr = '2026-12-07'
 
 textEN = {
     'lan':'English',

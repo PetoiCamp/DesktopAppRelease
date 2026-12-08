@@ -37,7 +37,7 @@ if config.SHOW_GUI:
     def txt(key):
         return language.get(key, textEN[key])
 
-ardSerialDate = "Dec. 2, 2026"
+ardSerialDate = "Dec. 7, 2026"
 logger.info(f"ardSerial date: {ardSerialDate}")
 
 def encode(in_str, encoding='utf-8'):
@@ -1196,8 +1196,7 @@ def smartConnectPorts(*, assert_dtr_rts=True, prompt_replug=True):
     # Port name list without /dev/ prefix
     allPortNames = [port.split('/')[-1] for port in allPorts]
     
-    # Remove duplicate ports from the same device (prefer wchusbserial over usbmodem)
-    # Convert back to full paths for deleteDuplicatedUsbSerial, then extract names again
+    # Remove duplicate device paths, preferring usbmodem when it is present.
     allPortsFiltered = deleteDuplicatedUsbSerial(allPorts.copy())
     allPortNames = [port.split('/')[-1] for port in allPortsFiltered]
     
@@ -1226,6 +1225,8 @@ def smartConnectPorts(*, assert_dtr_rts=True, prompt_replug=True):
     else:
         # Probe last-known-good ports plus any new ones
         CheckList = validPorts + diffPorts
+        if platform.system() == "Darwin":
+            CheckList = list(dict.fromkeys(CheckList))
         print(f'Trying to connect to valid ports and new ports...')
     
     logger.debug(f'CheckList: {CheckList}')

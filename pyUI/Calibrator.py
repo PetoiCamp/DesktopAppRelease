@@ -83,7 +83,7 @@ class Calibrator:
         self.calibratorReady = False
         global language
         language = lan
-        smartConnectPorts(assert_dtr_rts=normalizeBoardVersion(model, None) != Q_MOTION_BOARD)
+        smartConnectPorts(assert_dtr_rts=assertSerialControlLines(normalizeBoardVersion(model, None)))
         start = time.time()
         while config.model_ == '':
             if time.time() - start > 5:

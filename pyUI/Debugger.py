@@ -21,7 +21,7 @@ class Debugger:
     def __init__(self,model,lan):
         global language
         language = lan
-        self.assertDtrRts = normalizeBoardVersion(model, None) != Q_MOTION_BOARD
+        self.assertDtrRts = assertSerialControlLines(normalizeBoardVersion(model, None))
         smartConnectPorts(assert_dtr_rts=self.assertDtrRts)
         start = time.time()
         while config.model_ == '':

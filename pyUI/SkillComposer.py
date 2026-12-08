@@ -430,7 +430,7 @@ class SkillComposer:
     def __init__(self,model, lan):
         global language
         language = lan
-        assert_dtr_rts = normalizeBoardVersion(model, None) != Q_MOTION_BOARD
+        assert_dtr_rts = assertSerialControlLines(normalizeBoardVersion(model, None))
         smartConnectPorts(assert_dtr_rts=assert_dtr_rts, prompt_replug=False)
         if not config.model_:
             config.model_ = model
@@ -489,7 +489,8 @@ class SkillComposer:
         self.binderValue = list()
         self.binderButton = list()
         self.previousBinderValue = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-        self.keepChecking = bool(goodPorts)
+        # On macOS, keep listening even when no robot responds during startup.
+        self.keepChecking = bool(goodPorts) or platform.system() == "Darwin"
         self.boardVer = config.version_
         self.ws_client = None
         self.wifiIpVar = StringVar(value="192.168.")
@@ -3181,7 +3182,7 @@ class SkillComposer:
     """
     
     def _start_serial_monitor(self):
-        assert_dtr_rts = normalizeBoardVersion(self.configName, None) != Q_MOTION_BOARD
+        assert_dtr_rts = assertSerialControlLines(normalizeBoardVersion(self.configName, None))
         monitor = threading.Thread(
             target=keepCheckingPort,
             args=(goodPorts, lambda: self.keepChecking, True, self.updatePortMenu),
@@ -3209,7 +3210,7 @@ class SkillComposer:
                 else:
                     self.dialValue[0].set(True)
                     self.frameDial.winfo_children()[1].update()
-                    assert_dtr_rts = normalizeBoardVersion(self.configName, None) != Q_MOTION_BOARD
+                    assert_dtr_rts = assertSerialControlLines(normalizeBoardVersion(self.configName, None))
                     smartConnectPorts(assert_dtr_rts=assert_dtr_rts)
                     self.keepChecking = True
                     self._start_serial_monitor()

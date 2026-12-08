@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 
 # !/usr/bin/python3
+import subprocess
 
 # Jason Wong
 # Petoi LLC
 # May.1st, 2022
 
-import subprocess
 from tkinter import ttk
 from tkinter import filedialog
 from tkinter.scrolledtext import ScrolledText
@@ -552,8 +552,8 @@ class Uploader:
                     should_show_popup = False
                     preferred_port = None
                     
-                    if boardVer in BiBoard_version_list:
-                        # For BiBoard, ONLY show popup when wchusbserial is detected
+                    if boardVer in BiBoard_version_list or (self.OSname == 'aqua' and boardVer == Q_MOTION_BOARD):
+                        # Show the popup only for the preferred wchusbserial port.
                         # This avoids duplicate popups when both usbmodem and wchusbserial appear at different times
                         for port in added_list:
                             if 'wchusbserial' in port.lower():
@@ -564,7 +564,7 @@ class Uploader:
                         if not should_show_popup:
                             # Detected other ports (like usbmodem) but not wchusbserial
                             # Just update the port list silently, don't popup
-                            logger.info(f"BiBoard: Detected non-preferred ports {added_list}, updating list silently")
+                            logger.info(f"{boardVer}: Detected non-preferred ports {added_list}, updating list silently")
                             self.updatePortlist()
                     else:
                         # For NyBoard, prefer usbmodem, then usbserial-
@@ -730,11 +730,11 @@ class Uploader:
                         self.cbPort.set(itemSet)
                     elif len(list) > 0:
                         self.cbPort.set(list[0])
-            elif boardVer == "BiBoard_V1_0":
+            elif boardVer in ("BiBoard_V1_0", Q_MOTION_BOARD):
                 if len(list) > 0:
                     itemSet = " "
                     for item in list:
-                        if 'wchusbserial' in item:  # prefer the "wchusbserial" for BiBoard V1
+                        if 'wchusbserial' in item:  # prefer the WCH serial device
                             itemSet = item
                             break
                         elif 'serial-' in item:  # prefer the "serial-" device
@@ -868,7 +868,7 @@ class Uploader:
 
     def WriteInstinctPrompts(self, port):
         strBoardVersion = self.strBoardVersion.get()
-        serObj = Communication(port, 115200, 0.5, assert_dtr_rts=strBoardVersion != Q_MOTION_BOARD)
+        serObj = Communication(port, 115200, 0.5, assert_dtr_rts=assertSerialControlLines(strBoardVersion))
         if strBoardVersion == Q_MOTION_BOARD and serObj.main_engine is None:
             return False
         logger.info(f"Connect to usb serial port: {port}.")
